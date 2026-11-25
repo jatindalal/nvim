@@ -53,10 +53,6 @@ vim.keymap.set({ "n" }, "<S-l>", vim.cmd.tabnext)
 vim.keymap.set({ "n" }, "<S-h>", vim.cmd.tabprev)
 vim.keymap.set({ "n" }, "ss", vim.cmd.split)
 vim.keymap.set({ "n" }, "sv", vim.cmd.vsplit)
-vim.keymap.set({ "n" }, "<leader>r", function()
-	vim.cmd("source " .. vim.fn.stdpath("config") .. "/init.lua")
-	vim.notify("Reloaded Config", vim.log.levels.INFO, {})
-end)
 vim.keymap.set({ "v" }, ">", ">gv")
 vim.keymap.set({ "v" }, "<", "<gv")
 vim.keymap.set({ "i" }, "<C-c>", "<Esc>")
@@ -307,8 +303,17 @@ require('oil').setup({
 	},
 })
 vim.keymap.set("n", "<leader>e", function()
-    require("oil").open_float(nil, { })
-end)
+   if vim.bo.filetype == 'oil' then
+     require("oil").close()
+   else
+     require("oil").open()
+   end
+end, { desc = "File navigation" })
+require("no-neck-pain").setup({
+    width = 120,
+    mappings = { enabled = true },
+    autocmds = { enableOnVimEnter = false }
+})
 
 
 -- picker
