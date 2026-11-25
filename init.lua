@@ -309,12 +309,6 @@ vim.keymap.set("n", "<leader>e", function()
      require("oil").open()
    end
 end, { desc = "File navigation" })
-require("no-neck-pain").setup({
-    width = 120,
-    mappings = { enabled = true },
-    autocmds = { enableOnVimEnter = false }
-})
-
 
 -- picker
 vim.pack.add({
