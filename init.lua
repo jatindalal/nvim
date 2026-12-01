@@ -239,7 +239,6 @@ end
 
 -- editor
 vim.pack.add({
-    gh("ellisonleao/gruvbox.nvim"),
 	gh("windwp/nvim-autopairs"),
 	gh("tpope/vim-fugitive"),
 	gh("karb94/neoscroll.nvim"),
@@ -247,9 +246,10 @@ vim.pack.add({
 	gh("folke/flash.nvim"),
     gh("esmuellert/codediff.nvim"),
     gh("stevearc/oil.nvim"),
+	gh("nvim-treesitter/nvim-treesitter"),
+	gh("MeanderingProgrammer/render-markdown.nvim"),
 })
--- vim.o.background = "light"
-vim.cmd.colorscheme("gruvbox")
+vim.cmd.colorscheme("retrobox")
 require("nvim-autopairs").setup({})
 require("neoscroll").setup({
 	mappings = { "<C-u>", "<C-d>", "<C-b>", "<C-f>", "<C-y>", "<C-e>", "zt", "zz", "zb" },
@@ -309,6 +309,20 @@ vim.keymap.set("n", "<leader>e", function()
      require("oil").open()
    end
 end, { desc = "File navigation" })
+require("nvim-treesitter").install({
+	"c",
+	"cpp",
+	"python",
+	"rust",
+	"dockerfile",
+	"json",
+	"yaml",
+	"cmake",
+	"lua",
+	"markdown",
+	"markdown_inline",
+})
+require("render-markdown").setup({})
 
 -- picker
 vim.pack.add({
@@ -752,11 +766,7 @@ hl(0, "BlinkCmpDocBorder", { bg = "none", fg = "#ccccaa" })
 hl(0, "BlinkCmpDocSeparator", { bg = "none", fg = "#ccccaa" })
 hl(0, "BlinkCmpSignatureHelp", { bg = "none" })
 hl(0, "BlinkCmpSignatureHelpBorder", { bg = "none", fg = "#ccccaa" })
+hl(0, "Normal", { bg = "none" })
 
--- markdown
-vim.pack.add({
-	"https://github.com/nvim-treesitter/nvim-treesitter",
-	"https://github.com/MeanderingProgrammer/render-markdown.nvim",
-})
-require("render-markdown").setup({})
+
 
