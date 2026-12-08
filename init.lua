@@ -36,7 +36,9 @@ vim.o.exrc = true
 vim.o.secure = true
 vim.o.swapfile = false
 vim.opt.undodir = vim.fn.expand("~/.cache/nvim/undodir")
-vim.opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175"
+vim.opt.guicursor =
+	"n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175"
+vim.opt.fillchars:append({ eob = " " })
 
 -- keymaps
 vim.keymap.set({ "t" }, "<Esc>", "<C-\\><C-n>")
@@ -97,19 +99,18 @@ vim.keymap.set(
 vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, {
 	desc = "Diagnostics to location list",
 })
-vim.keymap.set({ "n" }, "<leader>e", function ()
-    if vim.bo.filetype == "netrw" then
-        local prev = vim.fn.bufnr('#')
+vim.keymap.set({ "n" }, "<leader>e", function()
+	if vim.bo.filetype == "netrw" then
+		local prev = vim.fn.bufnr("#")
 
-        if prev ~= -1 and vim.api.nvim_buf_is_valid(prev)
-            and vim.bo[prev].filetype ~= "netrw" then
-            vim.cmd.buffer(prev)
-        else
-            vim.cmd.enew()
-        end
-    else
-        vim.cmd.Explore()
-    end
+		if prev ~= -1 and vim.api.nvim_buf_is_valid(prev) and vim.bo[prev].filetype ~= "netrw" then
+			vim.cmd.buffer(prev)
+		else
+			vim.cmd.enew()
+		end
+	else
+		vim.cmd.Explore()
+	end
 end)
 
 -----------
@@ -216,18 +217,18 @@ end, {
 })
 
 vim.api.nvim_create_user_command("YankRelativePath", function(opts)
-    local path = vim.fn.expand("%:.") .. "#L" .. vim.fn.line(".")
+	local path = vim.fn.expand("%:.") .. "#L" .. vim.fn.line(".")
 	vim.fn.setreg("+", path)
 	vim.notify("Yanked: " .. path, vim.log.levels.INFO)
 end, {
-    nargs = 0,
+	nargs = 0,
 })
 vim.api.nvim_create_user_command("YankPath", function(opts)
-    local path = vim.fn.expand("%:p") .. "#L" .. vim.fn.line(".")
+	local path = vim.fn.expand("%:p") .. "#L" .. vim.fn.line(".")
 	vim.fn.setreg("+", path)
 	vim.notify("Yanked: " .. path, vim.log.levels.INFO)
 end, {
-    nargs = 0,
+	nargs = 0,
 })
 
 ----------
@@ -237,39 +238,57 @@ local function gh(repo)
 	return "https://github.com/" .. repo
 end
 
--- editor
 vim.pack.add({
+	gh("rebelot/kanagawa.nvim"),
 	gh("windwp/nvim-autopairs"),
 	gh("tpope/vim-fugitive"),
 	gh("karb94/neoscroll.nvim"),
-    gh("saghen/blink.indent"),
+	gh("saghen/blink.indent"),
 	gh("folke/flash.nvim"),
-    gh("esmuellert/codediff.nvim"),
-    gh("stevearc/oil.nvim"),
+	gh("esmuellert/codediff.nvim"),
+	gh("stevearc/oil.nvim"),
 	gh("nvim-treesitter/nvim-treesitter"),
 	gh("MeanderingProgrammer/render-markdown.nvim"),
+	{ src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") },
+	gh("nvim-telescope/telescope.nvim"),
+	gh("nvim-lua/plenary.nvim"),
+	gh("nvim-telescope/telescope-ui-select.nvim"),
+	gh("stevearc/conform.nvim"),
+	gh("neovim/nvim-lspconfig"),
+	gh("mason-org/mason.nvim"),
 })
-vim.cmd.colorscheme("retrobox")
+require("kanagawa").setup({
+	commentStyle = { italic = false },
+	keywordStyle = { italic = false },
+	statementStyle = { bold = false },
+	transparent = true,
+})
+vim.cmd.colorscheme("kanagawa")
+
 require("nvim-autopairs").setup({})
+
 require("neoscroll").setup({
 	mappings = { "<C-u>", "<C-d>", "<C-b>", "<C-f>", "<C-y>", "<C-e>", "zt", "zz", "zb" },
 	easing = "quadratic",
 	duration_multiplier = 1.2,
 })
+
 require("blink.indent").setup({
-    static = { char = '⋮' },
-    scope = { char = '⋮' }
+	static = { char = "¦" },
+	scope = { char = "¦" },
 })
+
 require("flash").toggle()
 vim.keymap.set({ "n", "x", "o" }, "s", function()
 	require("flash").jump()
 end)
+
 require("codediff").setup({
 	explorer = {
 		width = 50,
 		auto_open_on_cursor = true,
 		view_mode = "tree",
-		line_stats = { enabled = true, },
+		line_stats = { enabled = true },
 	},
 	diff = {
 		compact = true,
@@ -280,7 +299,8 @@ require("codediff").setup({
 		view = {},
 	},
 })
-require('oil').setup({
+
+require("oil").setup({
 	columns = {
 		"icon",
 		{ "permissions", highlight = "Type" },
@@ -303,12 +323,13 @@ require('oil').setup({
 	},
 })
 vim.keymap.set("n", "<leader>e", function()
-   if vim.bo.filetype == 'oil' then
-     require("oil").close()
-   else
-     require("oil").open()
-   end
+	if vim.bo.filetype == "oil" then
+		require("oil").close()
+	else
+		require("oil").open()
+	end
 end, { desc = "File navigation" })
+
 require("nvim-treesitter").install({
 	"c",
 	"cpp",
@@ -322,20 +343,51 @@ require("nvim-treesitter").install({
 	"markdown",
 	"markdown_inline",
 })
+
 require("render-markdown").setup({})
 
--- picker
-vim.pack.add({
-	gh("nvim-telescope/telescope.nvim"),
-	gh("nvim-lua/plenary.nvim"),
-	gh("nvim-telescope/telescope-ui-select.nvim"),
+require("blink.cmp").setup({
+	keymap = {
+		preset = "enter",
+		["<C-space>"] = {
+			function(cmp)
+				cmp.show()
+			end,
+		},
+	},
+	completion = {
+		menu = {
+			border = "rounded",
+			auto_show = false,
+			draw = {
+				columns = { { "label", "label_description", gap = 0 } },
+			},
+		},
+	},
+	sources = { default = { "lsp", "path" } },
+	snippets = { preset = "default" },
+	fuzzy = { implementation = "lua" },
+	signature = { enabled = false },
 })
+local hl = vim.api.nvim_set_hl
+hl(0, "BlinkCmpMenu", { bg = "none" })
+hl(0, "BlinkCmpMenuSelection", { bg = "#ccccaa", fg = "#010101" })
+hl(0, "BlinkCmpMenuBorder", { fg = "#ccccaa", bg = "none" })
+hl(0, "BlinkCmpScrollBarThumb", { fg = "#ccccaa", bg = "#ccccaa" })
+hl(0, "BlinkCmpDoc", { bg = "none" })
+hl(0, "BlinkCmpDocBorder", { bg = "none", fg = "#ccccaa" })
+hl(0, "BlinkCmpDocSeparator", { bg = "none", fg = "#ccccaa" })
+hl(0, "BlinkCmpSignatureHelp", { bg = "none" })
+hl(0, "BlinkCmpSignatureHelpBorder", { bg = "none", fg = "#ccccaa" })
+hl(0, "Normal", { bg = "none" })
+
 require("telescope").setup({
 	pickers = {
 		find_files = {
 			file_ignore_patterns = { "node_modules", ".git", ".venv", "build" },
 			hidden = true,
 			previewer = false,
+			theme = "ivy",
 		},
 		live_grep = {
 			previewer = false,
@@ -343,6 +395,7 @@ require("telescope").setup({
 			additional_args = function(_)
 				return { "--hidden" }
 			end,
+			theme = "ivy",
 		},
 		buffers = {
 			previewer = false,
@@ -355,16 +408,21 @@ require("telescope").setup({
 pcall(require("telescope").load_extension, "fzf")
 pcall(require("telescope").load_extension, "ui-select")
 local builtin = require("telescope.builtin")
-vim.keymap.set("n", ";f", function() builtin.find_files() end)
-vim.keymap.set("n", ";r", function() builtin.live_grep() end)
-vim.keymap.set("n", ";l", function() builtin.current_buffer_fuzzy_find() end)
-vim.keymap.set("n", ";b", function() builtin.buffers() end)
-vim.keymap.set("n", ";c", function() vim.cmd("e " .. vim.fn.stdpath("config") .. "/init.lua") end)
-
--- formatter
-vim.pack.add({
-	gh("stevearc/conform.nvim"),
-})
+vim.keymap.set("n", ";f", function()
+	builtin.find_files()
+end)
+vim.keymap.set("n", ";r", function()
+	builtin.live_grep()
+end)
+vim.keymap.set("n", ";l", function()
+	builtin.current_buffer_fuzzy_find()
+end)
+vim.keymap.set("n", ";b", function()
+	builtin.buffers()
+end)
+vim.keymap.set("n", ";c", function()
+	vim.cmd("e " .. vim.fn.stdpath("config") .. "/init.lua")
+end)
 local conform = require("conform")
 conform.setup({
 	notify_on_error = true,
@@ -375,6 +433,7 @@ conform.setup({
 		json = { "prettier", "jq" },
 		cpp = { "clang_format" },
 		c = { "clang_format" },
+		rust = { "rustfmt" },
 	},
 	formatters = {
 		clang_format = {
@@ -388,10 +447,6 @@ vim.keymap.set({ "n", "v" }, "<leader>f", function()
 	conform.format({ async = true, lsp_format = "fallback" })
 end)
 
--- lsp
-vim.pack.add({
-	"https://github.com/neovim/nvim-lspconfig",
-})
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 	callback = function(event)
@@ -439,334 +494,4 @@ for name, server in pairs(servers) do
 	vim.lsp.enable(name)
 end
 
--- debugger
-vim.pack.add({
-	gh("mason-org/mason.nvim"),
-	gh("nvim-lua/plenary.nvim"),
-	gh("rcarriga/nvim-dap-ui"),
-	gh("theHamsta/nvim-dap-virtual-text"),
-	gh("nvim-neotest/nvim-nio"),
-	gh("mfussenegger/nvim-dap"),
-	gh("rcarriga/nvim-dap-ui"),
-})
-require("mason").setup({})
-local dap = require("dap")
-local utils = require("dap.utils")
-local mason_path = vim.fn.stdpath("data") .. "/mason"
-local is_macos = vim.loop.os_uname().sysname == "Darwin"
-local function get_active_python()
-	-- 1. Activated virtualenv (POSIX / macOS / Linux)
-	local venv = os.getenv("VIRTUAL_ENV")
-	if venv then
-		local py = venv .. "/bin/python"
-		if vim.fn.executable(py) == 1 then
-			return py
-		end
-	end
-
-	-- 2. Conda environment
-	local conda = os.getenv("CONDA_PREFIX")
-	if conda then
-		local py = conda .. "/bin/python"
-		if vim.fn.executable(py) == 1 then
-			return py
-		end
-	end
-
-	-- 3. Neovim python provider (set via g:python3_host_prog)
-	local host = vim.g.python3_host_prog
-	if type(host) == "string" and vim.fn.executable(host) == 1 then
-		return host
-	end
-
-	-- 4. Project-local .venv (common convention)
-	local cwd = vim.fn.getcwd()
-	local local_venv = cwd .. "/.venv/bin/python"
-	if vim.fn.executable(local_venv) == 1 then
-		return local_venv
-	end
-
-	-- Nothing valid found
-	return ""
-end
-
--- Configure Adapters
-if is_macos then
-	dap.adapters.codelldb = {
-		type = "server",
-		port = "${port}",
-		executable = {
-			command = mason_path .. "/bin/codelldb",
-			args = { "--port", "${port}" },
-		},
-	}
-else
-	dap.adapters.cppdbg = {
-		id = "cppdbg",
-		type = "executable",
-		command = mason_path .. "/bin/OpenDebugAD7",
-	}
-end
-
-dap.adapters.python = {
-	type = "executable",
-	command = mason_path .. "/packages/debugpy/venv/bin/python",
-	args = {
-		"-m",
-		"debugpy.adapter",
-	},
-}
-
--- Configurations
-local launch_config = {
-	name = "Launch Executable",
-	request = "launch",
-	program = function()
-		return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
-	end,
-	cwd = function()
-		return vim.fn.input("cwd: ", vim.fn.getcwd() .. "/", "file")
-	end,
-	stopOnEntry = false,
-	runInTerminal = true,
-	args = function()
-		-- Prompt the user for script arguments
-		local input = vim.fn.input("Args: ", "", "file") -- e.g. type: arg1 arg2
-		return vim.split(input, "%s+") -- split on spaces into a Lua table
-	end,
-	setupCommands = {
-		{
-			text = "-enable-pretty-printing",
-			description = "enable pretty printing",
-			ignoreFailures = false,
-		},
-	},
-}
-
-local attach_config = {
-	name = "Attach to Process",
-	request = "attach",
-	cwd = "${workspaceFolder}",
-	setupCommands = {
-		{
-			text = "-enable-pretty-printing",
-			description = "enable pretty printing",
-			ignoreFailures = false,
-		},
-	},
-}
-local launch_current_file = {
-	type = "python",
-	request = "launch",
-	name = "Launch Current File",
-	program = "${file}",
-	python = function()
-		return vim.fn.input("python: ", get_active_python(), "file")
-	end,
-	stopOnEntry = true,
-	justMyCode = false,
-	console = "integratedTerminal",
-	cwd = function()
-		return vim.fn.input("cwd: ", vim.fn.getcwd() .. "/", "file")
-	end,
-	args = function()
-		-- Prompt the user for script arguments
-		local input = vim.fn.input("Args: ", "", "file") -- e.g. type: arg1 arg2
-		return vim.split(input, "%s+") -- split on spaces into a Lua table
-	end,
-}
-
-local launch_file = {
-	type = "python",
-	request = "launch",
-	name = "Launch File",
-	program = function()
-		return vim.fn.input("Path to python file: ", vim.fn.getcwd() .. "/", "file")
-	end,
-	python = function()
-		return vim.fn.input("python: ", get_active_python(), "file")
-	end,
-	console = "integratedTerminal",
-	justMyCode = false,
-	cwd = function()
-		return vim.fn.input("cwd: ", vim.fn.getcwd() .. "/", "file")
-	end,
-	args = function()
-		-- Prompt the user for script arguments
-		local input = vim.fn.input("Args: ", "", "file") -- e.g. type: arg1 arg2
-		return vim.split(input, "%s+") -- split on spaces into a Lua table
-	end,
-}
-
-if is_macos then
-	launch_config.type = "codelldb"
-	attach_config.type = "codelldb"
-	attach_config.pid = utils.pick_process
-else
-	launch_config.type = "cppdbg"
-	attach_config.type = "cppdbg"
-	attach_config.MIMode = "gdb"
-	attach_config.processId = function()
-		return utils.pick_process()
-	end
-	attach_config.program = function()
-		local pid = utils.pick_process()
-		if not pid then
-			return nil
-		end
-		return vim.fn.resolve("/proc/" .. pid .. "/exe")
-	end
-	-- if attach fails:
-	-- sudo sysctl kernel.yama.ptrace_scope=0
-end
-
-dap.configurations.cpp = { launch_config, attach_config }
-dap.configurations.c = { launch_config, attach_config }
-dap.configurations.python = { launch_current_file, launch_file, attach_config }
-
-vim.api.nvim_set_hl(0, "DapStoppedLine", { default = true, link = "Visual" })
-local dap_icons = {
-	Stopped = { "▶", "DiagnosticWarn", "DapStoppedLine" },
-	Breakpoint = "●",
-	BreakpointCondition = "◐",
-	BreakpointRejected = "○",
-	LogPoint = "◆",
-}
-for name, sign in pairs(dap_icons) do
-	local icon = type(sign) == "table" and sign or { sign }
-	vim.fn.sign_define(
-		"Dap" .. name,
-		{ text = icon[1], texthl = icon[2] or "DiagnosticInfo", linehl = icon[3], numhl = icon[3] }
-	)
-end
-
--- setup dap config by VsCode launch.json file
-local vscode = require("dap.ext.vscode")
-local json = require("plenary.json")
-vscode.json_decode = function(str)
-	return vim.json.decode(json.json_strip_comments(str))
-end
-vim.keymap.set({ "n" }, "<leader>dB", function()
-	dap.set_breakpoint(vim.fn.input("Breakpoint condition: "))
-end)
-vim.keymap.set({ "n" }, "<leader>db", function()
-	dap.toggle_breakpoint()
-end)
-vim.keymap.set({ "n" }, "<leader>dc", function()
-	dap.continue()
-end)
-vim.keymap.set({ "n" }, "<leader>da", function()
-	dap.continue({ before = get_args })
-end)
-vim.keymap.set({ "n" }, "<leader>dC", function()
-	dap.run_to_cursor()
-end)
-vim.keymap.set({ "n" }, "<leader>dg", function()
-	dap.goto_()
-end)
-vim.keymap.set({ "n" }, "<leader>di", function()
-	dap.step_into()
-end)
-vim.keymap.set({ "n" }, "<leader>dj", function()
-	dap.down()
-end)
-vim.keymap.set({ "n" }, "<leader>dk", function()
-	dap.up()
-end)
-vim.keymap.set({ "n" }, "<leader>dl", function()
-	dap.run_last()
-end)
-vim.keymap.set({ "n" }, "<leader>do", function()
-	dap.step_out()
-end)
-vim.keymap.set({ "n" }, "<leader>dO", function()
-	dap.step_over()
-end)
-vim.keymap.set({ "n" }, "<leader>dP", function()
-	dap.pause()
-end)
-vim.keymap.set({ "n" }, "<leader>dr", function()
-	dap.repl.toggle()
-end)
-vim.keymap.set({ "n" }, "<leader>ds", function()
-	dap.session()
-end)
-vim.keymap.set({ "n" }, "<leader>dt", function()
-	dap.terminate()
-end)
-vim.keymap.set({ "n" }, "<leader>dw", function()
-	require("dap.ui.widgets").hover()
-end)
-local dapui = require("dapui")
-dapui.setup({
-	icons = {
-		expanded = "▾",
-		collapsed = "▸",
-		current_frame = "▸",
-	},
-	controls = {
-		icons = {
-			pause = "॥",
-			play = "▶",
-			step_into = "↓",
-			step_over = "↷",
-			step_out = "↑",
-			step_back = "↺",
-			run_last = "⟳",
-			terminate = "■",
-			disconnect = "⏏",
-		},
-	},
-})
-vim.keymap.set({ "n" }, "<leader>du", function()
-	dapui.toggle()
-end)
-vim.keymap.set({ "n", "v" }, "<leader>de", function()
-	dapui.eval()
-end)
-dap.listeners.after.event_initialized["dapui_config"] = function()
-	dapui.open()
-end
-dap.listeners.before.event_terminated["dapui_config"] = nil
-dap.listeners.before.event_exited["dapui_config"] = nil
-
---completions
-vim.pack.add({ { src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") } })
-require("blink.cmp").setup({
-	keymap = {
-		preset = "enter",
-		["<C-space>"] = {
-			function(cmp)
-				cmp.show()
-			end,
-		},
-	},
-	completion = {
-		menu = {
-			border = "rounded",
-			auto_show = false,
-			draw = {
-				columns = { { "label", "label_description", gap = 0 } },
-			},
-		},
-	},
-	sources = { default = { "lsp", "path" } },
-	snippets = { preset = "default" },
-	fuzzy = { implementation = "lua" },
-	signature = { enabled = false },
-})
-
-local hl = vim.api.nvim_set_hl
-hl(0, "BlinkCmpMenu", { bg = "none" })
-hl(0, "BlinkCmpMenuSelection", { bg = "#ccccaa", fg = "#010101" })
-hl(0, "BlinkCmpMenuBorder", { fg = "#ccccaa", bg = "none" })
-hl(0, "BlinkCmpScrollBarThumb", { fg = "#ccccaa", bg = "#ccccaa" })
-hl(0, "BlinkCmpDoc", { bg = "none" })
-hl(0, "BlinkCmpDocBorder", { bg = "none", fg = "#ccccaa" })
-hl(0, "BlinkCmpDocSeparator", { bg = "none", fg = "#ccccaa" })
-hl(0, "BlinkCmpSignatureHelp", { bg = "none" })
-hl(0, "BlinkCmpSignatureHelpBorder", { bg = "none", fg = "#ccccaa" })
-hl(0, "Normal", { bg = "none" })
-
-
-
+require("mason").setup()
