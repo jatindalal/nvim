@@ -27,7 +27,6 @@ vim.opt.listchars = {
 	precedes = "❮",
 	nbsp = "␣",
 }
-vim.o.cmdheight = 0
 vim.o.foldmethod = "expr"
 vim.o.foldexpr = "v:lua.vim.lsp.foldexpr()"
 vim.o.foldlevel = 99
