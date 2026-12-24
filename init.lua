@@ -38,6 +38,9 @@ vim.opt.undodir = vim.fn.expand("~/.cache/nvim/undodir")
 vim.opt.guicursor =
 	"n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175"
 vim.opt.fillchars:append({ eob = " " })
+vim.o.number = true
+vim.o.relativenumber = true
+vim.o.cursorline = true
 
 -- keymaps
 vim.keymap.set({ "t" }, "<Esc>", "<C-\\><C-n>")
@@ -255,6 +258,7 @@ vim.pack.add({
 	gh("stevearc/conform.nvim"),
 	gh("neovim/nvim-lspconfig"),
 	gh("mason-org/mason.nvim"),
+    gh("mfussenegger/nvim-dap"),
 })
 require("kanagawa").setup({
 	commentStyle = { italic = false },
@@ -494,3 +498,114 @@ for name, server in pairs(servers) do
 end
 
 require("mason").setup()
+
+
+local uname = vim.uv.os_uname().sysname
+local OS = {
+	windows = uname == "Windows_NT",
+	mac = uname == "Darwin",
+	linux = uname == "Linux",
+	wsl = vim.fn.has("wsl") == 1,
+}
+local is_win = OS.windows
+local is_mac = OS.mac
+local is_linux = OS.linux
+local exe = is_win and ".exe" or ""
+
+local dap = require("dap")
+local mason_root = vim.fs.joinpath(vim.fn.stdpath("data"), "mason")
+
+local function adapter_bin(pkg, rel)
+	local dir = vim.fs.joinpath(mason_root, "packages", pkg)
+	if vim.uv.fs_stat(dir) == nil then
+		return nil
+	end
+	local path = vim.fs.joinpath(dir, rel) .. exe
+	return vim.fn.executable(path) == 1 and path or nil
+end
+
+local codelldb_path = adapter_bin("codelldb", "extension/adapter/codelldb") or vim.fn.exepath("codelldb")
+local cpptools_path = adapter_bin("cpptools", "extension/debugAdapters/bin/OpenDebugAD7")
+	or vim.fn.exepath("OpenDebugAD7")
+
+
+dap.adapters.codelldb = codelldb_path and {
+	type = "server",
+	port = "${port}",
+	executable = {
+		command = codelldb_path,
+		args = { "--port", "${port}" },
+	},
+} or nil
+
+dap.adapters.cppdbg = cpptools_path and {
+	id = "cppdbg",
+	type = "executable",
+	command = cpptools_path,
+} or nil
+
+local mi_mode = is_mac and "lldb" or "gdb"
+local mi_debugger = vim.fn.exepath(mi_mode)
+if mi_debugger == "" then
+	mi_debugger = is_mac and "/usr/bin/lldb" or "gdb"
+end
+
+local function pick_program()
+	return vim.fn.input("Path to executable: " .. vim.fn.getcwd() .. "/", "", "file")
+end
+
+local function pick_pid()
+	return require("dap.utils").pick_process()
+end
+
+local codelldb_configs = {
+	{
+		name = "codelldb: launch",
+		type = "codelldb",
+		request = "launch",
+		program = pick_program,
+		cwd = "${workspaceFolder}",
+		stopOnEntry = false,
+		args = {},
+	},
+	{
+		name = "codelldb: attach",
+		type = "codelldb",
+		request = "attach",
+		pid = pick_pid,
+		cwd = "${workspaceFolder}",
+	},
+}
+
+local cppdbg_configs = {
+	{
+		name = "cppdbg: launch",
+		type = "cppdbg",
+		request = "launch",
+		program = pick_program,
+		args = {},
+		cwd = "${workspaceFolder}",
+		stopAtEntry = false,
+		externalConsole = false,
+		MIMode = mi_mode,
+		miDebuggerPath = mi_debugger,
+		setupCommands = mi_mode == "gdb" and {
+			{ description = "pretty printing", text = "-enable-pretty-printing", ignoreFailures = true },
+		} or nil,
+	},
+	{
+		name = "cppdbg: attach",
+		type = "cppdbg",
+		request = "attach",
+		program = pick_program,
+		MIMode = mi_mode,
+		miDebuggerPath = mi_debugger,
+	},
+}
+
+for _, ft in ipairs({ "c", "cpp", "objc", "objcpp" }) do
+	dap.configurations[ft] = vim.list_extend(vim.deepcopy(codelldb_configs), vim.deepcopy(cppdbg_configs))
+end
+for _, ft in ipairs({ "rust", "zig" }) do
+	dap.configurations[ft] = vim.deepcopy(codelldb_configs)
+end
