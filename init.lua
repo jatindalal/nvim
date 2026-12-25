@@ -264,7 +264,6 @@ require("kanagawa").setup({
 	commentStyle = { italic = false },
 	keywordStyle = { italic = false },
 	statementStyle = { bold = false },
-	transparent = true,
 })
 vim.cmd.colorscheme("kanagawa")
 
@@ -382,7 +381,6 @@ hl(0, "BlinkCmpDocBorder", { bg = "none", fg = "#ccccaa" })
 hl(0, "BlinkCmpDocSeparator", { bg = "none", fg = "#ccccaa" })
 hl(0, "BlinkCmpSignatureHelp", { bg = "none" })
 hl(0, "BlinkCmpSignatureHelpBorder", { bg = "none", fg = "#ccccaa" })
-hl(0, "Normal", { bg = "none" })
 
 require("telescope").setup({
 	pickers = {
